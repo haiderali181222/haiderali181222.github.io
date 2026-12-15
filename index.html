@@ -29846,9 +29846,10 @@ function vSetup(){
   return '<div class="onb"><div class="logo"><div class="mark">'+ic('bolt')+'</div><div><div class="t1">Irfan Malik</div><div class="t2">Entrepreneurship OS</div></div></div>'+
   '<div><h1>Welcome. Let us set up your journey.</h1><p class="muted" style="margin-top:8px">You will study the course one level at a time. Each level opens only after you pass a check and submit proof of your work. It takes one minute to set up.</p></div>'+
   (hasWork?'<div class="verdict pass">Your earlier progress ('+Object.keys(S.steps).length+' finished steps) was kept. Confirm your settings to continue.</div>':'')+
+  '<div class="glass stack"><span class="lab">Already using this app?</span><p class="small muted">Choose your backup file (the .json file you saved before). Your progress, start date and settings come back and you carry on where you stopped.</p><label class="f" for="imp-f">Choose backup file<input type="file" id="imp-f" accept=".json,application/json"></label></div>'+
   '<div class="glass stack">'+
   '<label class="f" for="o-name">Your name <span class="h">Optional</span><input type="text" id="o-name" value="'+esc(o.name)+'" autocomplete="given-name" data-onb="name"></label>'+
-  '<div class="stack"><span class="lab">When does your journey start?</span><div class="chips">'+chip('Today ('+fmt(td)+')',td)+chip('Tomorrow ('+fmt(nm)+')',nm)+chip('Next Monday ('+fmt(mon)+')',mon)+'</div>'+
+  '<div class="stack"><span class="lab">When does your journey start?</span><p class="small muted">Today is <b>'+esc(fmtL(td))+'</b>. Tap the day you started (or will start). Your lectures are planned Monday to Friday.</p><div class="chips">'+[-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6,7].map(k=>{const d=addDays(td,k);return chip(fmtW(d)+(k===0?' · today':k===-1?' · yesterday':k===1?' · tomorrow':''),d);}).join('')+'</div>'+
   '<div class="row"><input type="date" id="o-date" value="'+esc(o.start)+'" style="max-width:220px" aria-label="Pick another start date"><button class="btn sm" type="button" data-act="onbdate">Use this date</button></div>'+
   '<p class="small muted">Chosen start: <b>'+esc(fmtL(o.start))+'</b></p></div>'+
   '<div class="stack"><span class="lab">How long should the journey be?</span><div class="chips">'+[[30,'30 days · intense'],[60,'60 days · balanced'],[90,'90 days · complete']].map(x=>'<button class="chipbtn" type="button" data-act="onbplan" data-v="'+x[0]+'" aria-pressed="'+(o.plan===x[0])+'">'+x[1]+'</button>').join('')+'</div><p class="small muted">90 days has every lecture and project. Shorter plans skip some optional steps. You can change this later.</p></div>'+
@@ -30280,7 +30281,7 @@ function vMe(){
    (ui.imp?'<label class="f" for="imp-t">Paste your backup text<textarea id="imp-t" rows="4" data-wv="imp"></textarea></label><button class="btn go sm" type="button" data-act="imp">Restore</button>':'')+
    '<p class="small muted">Restoring joins the backup with what is on this device. Nothing you finished is lost.</p>'+
    '<div class="row">'+(ui.reset?'<span class="small">This erases everything on this device.</span><button class="btn sm danger" type="button" data-act="resetgo">Yes, erase all</button><button class="btn sm" type="button" data-act="resetno">Cancel</button>':'<button class="btn sm danger" type="button" data-act="reset">Erase all data</button>')+'</div></div>'+
-  '<div class="glass stack"><h3>About</h3><p class="small muted">App version 10. Built from the 50 lectures of Irfan Malik. Items marked "From the mentor" come from the lectures. Items marked "My suggestion" are added to help you practice and are not his words.</p></div>';
+  '<div class="glass stack"><h3>About</h3><p class="small muted">App version 11. Built from the 50 lectures of Irfan Malik. Items marked "From the mentor" come from the lectures. Items marked "My suggestion" are added to help you practice and are not his words.</p></div>';
 }
 /* ---------- render ---------- */
 function parseHash(){
@@ -30340,9 +30341,9 @@ function mergeStates(a,b){
 function importText(txt){
   try{
     const o=JSON.parse(String(txt||'').trim()),st=o.state||o;if(!st||typeof st!=='object'||(!st.steps&&!st.done))throw 0;
-    S=mergeStates(S,merge(st));NC.v=null;
+    const inc=merge(st);S=mergeStates(S,inc);S.set=Object.assign({},S.set,inc.set,{onb:true});NC.v=null;ui.onb={};
     const inJ=o.journal||{};Object.keys(inJ).forEach(k=>{if(!J[k]||(inJ[k].at||0)>(J[k].at||0)){J[k]=inJ[k];}saveJ(k);});
-    touch();ui.imp=false;toast('Backup restored. '+counts().ds+' lectures are finished.');parseHash();render();
+    touch();ui.imp=false;if(!location.hash||location.hash==='#setup')location.hash='home';toast('Backup restored. '+counts().ds+' lectures are finished.');parseHash();render();
   }catch(e){toast('That file or text could not be read. Use a backup made by this app.');}
 }
 /* ---------- voice typing ---------- */
